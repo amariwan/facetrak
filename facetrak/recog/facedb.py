@@ -29,6 +29,22 @@ _MIN_SAMPLES = 3
 _TOP_K = 3
 _AMBIGUITY_RATIO = 1.15
 
+_SAFE_NAME_CHARS = set(
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_ ")
+
+
+def sanitize_name(name: str) -> str | None:
+    """Return a filesystem-safe stem for *name*, or None if unusable.
+
+    Rejects path separators, parent refs, and glob metacharacters so
+    registration / deletion can never escape FACE_DIR.
+    """
+    cleaned = "".join(c for c in name.strip() if c in _SAFE_NAME_CHARS)
+    cleaned = cleaned.strip()
+    if not cleaned:
+        return None
+    return cleaned.replace(" ", "_")
+
 
 def _ensure_model() -> Path:
     if not _MODEL_PATH.exists():
@@ -56,7 +72,12 @@ class FaceDatabase:
         for f in sorted(FACE_DIR.iterdir()):
             if f.suffix != ".npy":
                 continue
-            data = np.load(str(f))
+            try:
+                data = np.load(str(f))
+            except Exception as exc:
+                logger.warning("Skipping %s: unreadable file (%s)",
+                               f.name, exc)
+                continue
             if data.ndim == 1:
                 data = data.reshape(1, -1)
             if data.ndim == 4:
@@ -108,9 +129,13 @@ class FaceDatabase:
         feats = [e for e in embeddings if e is not None]
         if len(feats) < _MIN_SAMPLES:
             return False
+        stem = sanitize_name(name)
+        if stem is None:
+            logger.warning("Refusing to register unsafe name %r", name)
+            return False
         matrix = np.stack(feats, axis=0)
         FACE_DIR.mkdir(parents=True, exist_ok=True)
-        np.save(str(FACE_DIR / f"{name.replace(' ', '_')}.npy"), matrix)
+        np.save(str(FACE_DIR / f"{stem}.npy"), matrix)
         self.load()
         return True
 
@@ -118,9 +143,15 @@ class FaceDatabase:
                 ) -> tuple[str | None, float]:
         if embedding is None or not self.encodings:
             return None, 0.0
+        try:
+            emb = np.asarray(embedding, dtype=np.float32).reshape(-1)
+        except (ValueError, TypeError):
+            return None, 0.0
+        if emb.shape[0] != EMBED_DIM:
+            return None, 0.0
         scores: list[tuple[float, str]] = []
         for name, encs in zip(self.names, self.encodings):
-            sims = encs @ embedding
+            sims = encs @ emb
             k = min(_TOP_K, len(sims))
             scores.append((float(np.mean(np.partition(sims, -k)[-k:])), name))
         scores.sort(key=lambda s: -s[0])

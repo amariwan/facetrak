@@ -17,6 +17,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Optional 3D video export; core FaceTrak continues to support Python 3.11.
+animation = ["manimgx==0.1.1; python_version >= '3.13'"]
 # Raspberry Pi Camera Module (libcamera-based) — Linux only
 pi = ["picamera2>=0.3; sys_platform == 'linux'"]
 # ONVIF PTZ IP cameras

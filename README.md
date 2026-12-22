@@ -56,6 +56,21 @@ just api-serve
 just sim
 ```
 
+### Optional 3D video export
+
+With Python 3.13+ in `.venv`, install the ManimGX extra and render a
+deterministic pan-tilt demo (no camera or servo required):
+
+```bash
+uv pip install --python .venv/bin/python -e '.[animation]'
+just sim-video --duration 12 --output renders/pan-tilt.mp4
+```
+
+The export defaults to 1280×720 at 30 fps. Use `--width`, `--height` and
+`--fps` to adjust it; dimensions must be even. Existing files are preserved,
+so choose a new output filename for each render. This exports simulated
+motion, not recorded live tracking data.
+
 ## Requirements
 
 - Python ≥ 3.11

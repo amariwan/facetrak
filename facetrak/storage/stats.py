@@ -38,7 +38,8 @@ class EmotionTimeline:
         with open(path, "w", newline="") as f:
             w = csv.DictWriter(f,
                 fieldnames=["ts", "name", "emotion", "smile",
-                            "attentive", "yaw", "pitch"])
+                            "attentive", "yaw", "pitch"],
+                extrasaction="ignore")
             w.writeheader()
             w.writerows(rows)
         return str(path.resolve())

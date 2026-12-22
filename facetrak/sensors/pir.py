@@ -78,6 +78,7 @@ class PIRSensor:
             )
             self._gpio = GPIO
             self._enabled = True
+            self._shutdown = False
             logger.info("PIRSensor started on GPIO pin %d", self._pin)
             return True
         except Exception as exc:

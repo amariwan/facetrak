@@ -83,7 +83,8 @@ class AgeGenderEstimator:
         return ok
 
     def predict(self, face_bgr: np.ndarray) -> tuple[str, str]:
-        if not self._ready or face_bgr.size == 0:
+        if not self._ready or face_bgr is None \
+                or getattr(face_bgr, "size", 0) == 0:
             return "?", "?"
         try:
             blob = cv2.dnn.blobFromImage(
@@ -92,12 +93,18 @@ class AgeGenderEstimator:
             gender_out = self._gender_net.forward()
             if gender_out is None or len(gender_out) == 0 or len(gender_out[0]) == 0:
                 return "?", "?"
-            gender = _GENDERS[gender_out[0].argmax()]
+            g_idx = int(gender_out[0].argmax())
+            if not 0 <= g_idx < len(_GENDERS):
+                return "?", "?"
+            gender = _GENDERS[g_idx]
             self._age_net.setInput(blob)
             age_out = self._age_net.forward()
             if age_out is None or len(age_out) == 0 or len(age_out[0]) == 0:
                 return "?", "?"
-            age = _AGE_BUCKETS[age_out[0].argmax()]
+            a_idx = int(age_out[0].argmax())
+            if not 0 <= a_idx < len(_AGE_BUCKETS):
+                return "?", "?"
+            age = _AGE_BUCKETS[a_idx]
             return age, gender
         except cv2.error as exc:
             logger.debug("Age/gender inference failed: %s", exc)

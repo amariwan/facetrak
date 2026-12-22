@@ -24,7 +24,8 @@ class CrowdMonitor:
         if not rows:
             return ""
         with open(path, "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=["ts", "count"])
+            w = csv.DictWriter(f, fieldnames=["ts", "count"],
+                               extrasaction="ignore")
             w.writeheader()
             w.writerows(rows)
         return str(path.resolve())

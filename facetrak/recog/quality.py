@@ -6,7 +6,7 @@ GOOD_THRESHOLD = 0.55
 
 def score(face_bgr: np.ndarray, yaw: float = 0.0,
           pitch: float = 0.0) -> float:
-    if face_bgr.size == 0:
+    if face_bgr is None or getattr(face_bgr, "size", 0) == 0:
         return 0.0
     gray = cv2.cvtColor(face_bgr, cv2.COLOR_BGR2GRAY)
     if gray.shape[0] < 3 or gray.shape[1] < 3:

@@ -4,6 +4,7 @@ import time
 import tkinter as tk
 
 from . import theme as T
+from .simulation_video import demo_angles
 
 _W, _H = 460, 520
 
@@ -200,10 +201,10 @@ class SimulationWindow:
 def demo():
     root = tk.Tk()
     root.withdraw()
+    started = time.monotonic()
 
     def get_simulated_angles():
-        t = time.time()
-        return math.sin(t * 0.4) * 120, 90 + math.cos(t * 0.6) * 45
+        return demo_angles(time.monotonic() - started)
 
     SimulationWindow(root, get_simulated_angles)
     root.mainloop()

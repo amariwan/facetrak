@@ -228,6 +228,7 @@ class MainWindow:
             ):
                 name = self._reg_name
                 self._reg_name = None
+                self._poll_id = self.root.after(_POLL_MS, self._poll)
                 self.root.after(0, lambda: self._do_register(name))
                 return
 

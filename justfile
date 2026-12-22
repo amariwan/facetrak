@@ -21,6 +21,10 @@ mcp-serve:
 sim:
     {{python}} -c "from facetrak.viz.simulation import demo; demo()"
 
+# Render the pan-tilt demo as MP4 (requires the optional animation extra)
+sim-video *args:
+    {{python}} -m facetrak.viz.simulation_video {{args}}
+
 # Install project + dev deps
 setup:
     {{pip}} install -e .
